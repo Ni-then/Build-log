@@ -1,0 +1,1 @@
+1> React only re-render the componets when state change
