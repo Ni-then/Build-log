@@ -1,1 +1,1 @@
-function add(a, b) { return a + b; }
+let name = 10; console.log(name)

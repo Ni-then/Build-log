@@ -1,0 +1,13 @@
+// use prisma-8
+model Submissions {
+  id String @id @onCreate(uuid())
+  code String
+  language String
+  status SubmissionStatus
+  output String?
+}
+enum SubmissionStatus {
+  Processing
+  Success
+  Failure
+}
