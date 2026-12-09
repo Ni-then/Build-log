@@ -1,35 +1,50 @@
-import { useRef, useState } from "react"
-// let interval 
-const App = () => {
-  const [secondPassed,setSecondPassed] = useState(0)
-  // const [interval,setIntervalVar] = useState(0)
-  let interval = useRef(0)
-  // means jb hme button click kiya 
-  // useState phle hi 0 store tha
-  // useState update huya
-  // but button render huya first time meh tb value 0 thi
-  // and startClock fun neh yahi yaad rakha value 0 means setIntrval sirf ek baar set hota hai and wo 0 pr set tha
-  // so now 0 + 1 yeh har ek second baad call hoga and our time is stuck in the 1
-  function startClock(){
-    interval.current = setInterval(()=>{
-      // setSecondPassed(secondPassed+1)
-      // console.log(secondPassed) 
-      setSecondPassed(current => current+1)
-    },1000)
+import axios from 'axios'
+import { useEffect, useState } from 'react'
+import "../styles/globals.css"
+type Post = {
+  id: number
+  userId: number
+  title: string
+}
 
-    // setIntervalVar(i) //  re-render ho raha hai , to optomised useRef : sara kaam useState jaisa but without causing a re-render
-  }
-  function stopWatch(){
-    // clearInterval(interval)
-    clearInterval(interval.current)
-    interval.current = 0;
-  }
+const App = () => {
+  const [todos, setTodos] = useState<Post[]>([])
+  // problem : let suppose if new data coming , so how it will show in this 
+  // sol : Aproch 1 : keep pooling every 10 seconds (Complex)
+  useEffect(() => {
+    axios.get("https://jsonplaceholder.typicode.com/posts")
+      .then(res => setTodos(res.data))
+    
+    let interval = setInterval(()=>{
+      axios.get("https://jsonplaceholder.typicode.com/posts")
+        .then(res => setTodos(res.data))
+    },3000)
+    // cleanup function
+    return ()=>{
+      clearInterval(interval)
+    }
+  }, [])
+
   return (
-    <div className="bg-black ">
-      <button onClick={startClock}>Start watch</button>
-      <button onClick={stopWatch}>Stop watch</button>
-      <div>
-        {secondPassed}s
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="mb-6 text-center text-3xl font-bold text-blue-700">
+        Posts
+      </h1>
+
+      <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {todos.map(ele => (
+          <div
+            key={ele.id}
+            className="rounded-xl bg-blue-700 p-4 shadow transition hover:shadow-lg"
+          >
+            <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+              User {ele.userId}
+            </span>
+            <p className="mt-3 font-medium capitalize text-gray-700">
+              {ele.title}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   )
