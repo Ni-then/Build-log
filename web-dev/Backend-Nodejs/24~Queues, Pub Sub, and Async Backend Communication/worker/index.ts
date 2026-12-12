@@ -27,21 +27,49 @@ client.connect()
                 console.log("Running users c++ code")
                 const filePath = __dirname + "/code/a.cpp"
                 fs.writeFileSync(filePath, code)
-                spawn("g++", [filePath, "-o", __dirname + "/code/a.exe"])
-                await new Promise((resolve) => setTimeout(resolve, 3000))
+                const compileProcess = spawn("g++", [filePath, "-o", __dirname + "/code/a.exe"])
+                let exitCodeCompiler = 0;
+                await new Promise<void>(res => {
+                    compileProcess.on("exit", async (exitCode) => {
+                        exitCodeCompiler = exitCode;
+                        if (exitCode !== 0) {
+                            await prisma.orm.public.Submissions
+                                .where({ id: submissionId })
+                                .update({
+                                    status: "Success",
+                                    output: output
+                                })
+                        }
+                    })
+                    res()
+                })
+                if(exitCodeCompiler !== 0){
+                    continue;
+                }
                 const response = spawn(__dirname + "/code/a.exe")
                 response.stdout.on("data", (chunk) => {
                     // console.log("chunk is ", chunk.toString())
                     output += chunk.toString();
                 })
                 await new Promise<void>((resolve) => {
-                    response.on("exit", async () => {
-                        await prisma.orm.public.Submissions
-                            .where({ id: submissionId })
-                            .update({
-                                status: "Success",
-                                output: output
-                            })
+                    response.on("exit", async (exitCode) => {
+                        if (exitCode === 0) {
+                            await prisma.orm.public.Submissions
+                                .where({ id: submissionId })
+                                .update({
+                                    status: "Success",
+                                    output: output
+                                })
+                        }else{
+                            // in CPP we need to do this twice 1st in compilation and 2nd after execution
+                            await prisma.orm.public.Submissions
+                                .where({ id: submissionId })
+                                .update({
+                                    status: "Failure",
+                                    output: output
+                                })
+
+                        }
                     })
                     resolve()
                 })
