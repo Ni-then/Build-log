@@ -83,3 +83,17 @@ Group 4 ka chahiye, to 1 jagah khaali bachi. Wahan `=` laga diya:
 ```text
 S G k =
 ```
+
+
+# Encoding: Bits aur Bytes
+
+> **1 byte = 8 bits** (hamesha)
+
+| Encoding   | 1 character mein kitna data | `"Hi"` (2 bytes)             |
+| :--------- | :-------------------------- | :--------------------------- |
+| **Binary** | 1 bit                       | `01001000 01101001` (16 characters) |
+| **Hex**    | 4 bits                      | `4869` (4 characters)        |
+| **Base58** | ~5.86 bits                  | `6Wc` (3 characters)         |
+| **Base64** | 6 bits                      | `SGk=` (3 + 1 padding)       |
+| **ASCII**  | 7 bits (store 1 byte mein)  | `Hi` (2 characters)          |
+| **UTF-8**  | 1 se 4 bytes per character  | `Hi` (2 bytes)               |
